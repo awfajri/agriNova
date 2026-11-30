@@ -6,7 +6,10 @@
 @section('content')
 <div class="admin-toolbar">
     <p class="admin-toolbar-note">Atur foto kegiatan dan fasilitas yang tampil di halaman utama.</p>
-    <a href="{{ route('admin.gallery.create') }}" class="admin-button">Tambah foto</a>
+    <a href="{{ route('admin.gallery.create') }}" class="admin-button admin-button--with-icon">
+        <svg class="admin-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Tambah foto</span>
+    </a>
 </div>
 <section class="admin-panel admin-table-panel">
     <div class="admin-table-wrap">

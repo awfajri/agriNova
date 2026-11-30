@@ -6,7 +6,10 @@
 @section('content')
 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
     <p style="margin: 0; color: #526660;">Kelola daftar paket eduwisata yang tampil di halaman publik Eduwisata.</p>
-    <a href="{{ route('admin.eduwisata-packages.create') }}" class="admin-button">+ Tambah Paket</a>
+    <a href="{{ route('admin.eduwisata-packages.create') }}" class="admin-button admin-button--with-icon">
+        <svg class="admin-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Tambah Paket</span>
+    </a>
 </div>
 
 <div class="admin-table-panel">

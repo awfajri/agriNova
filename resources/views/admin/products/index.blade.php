@@ -14,7 +14,10 @@
         </select>
         <button type="submit" class="admin-button admin-button--secondary">Terapkan</button>
     </form>
-    <a href="{{ route('admin.products.create') }}" class="admin-button">Tambah produk</a>
+    <a href="{{ route('admin.products.create') }}" class="admin-button admin-button--with-icon">
+        <svg class="admin-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Tambah produk</span>
+    </a>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">

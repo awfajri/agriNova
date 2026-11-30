@@ -9,7 +9,10 @@
         <label class="visually-hidden" for="training-search">Cari nama kelas</label>
         <input id="training-search" type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama kelas...">
     </form>
-    <a href="{{ route('admin.trainings.create') }}" class="admin-button">Tambah kelas</a>
+    <a href="{{ route('admin.trainings.create') }}" class="admin-button admin-button--with-icon">
+        <svg class="admin-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Tambah kelas</span>
+    </a>
 </div>
 <section class="admin-panel admin-table-panel">
     <div class="admin-table-wrap training-desktop-table">
