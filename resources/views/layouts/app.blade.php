@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     @php
         $defaultSiteName = \App\Models\SiteSetting::get('site_name', 'Agrinova Farm');
         $defaultSeoDescription = \App\Models\SiteSetting::get('seo_description', 'Agrinova Farm: kebun melon, sayur segar, pelatihan budidaya, dan eduwisata.');
