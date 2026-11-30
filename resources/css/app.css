@@ -68,7 +68,7 @@ h6,
     background: var(--c-deep);
     box-shadow: 0 0.5rem 1.5rem rgba(9, 35, 40, 0.14);
 }
-body:not(.has-hero) main {
+body:not(.has-hero):not(.admin-body) main {
     padding-top: 0;
 }
 
@@ -3141,7 +3141,7 @@ a.admin-metric:hover {
 
     .admin-main {
         grid-column: 1;
-        padding: 1.5rem 1rem 2rem;
+        padding: 2rem 1rem 2rem;
     }
 
     .admin-grid-two,
