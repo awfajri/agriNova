@@ -243,39 +243,6 @@
                     <a class="nav-link {{ request('availability') === 'preorder' ? 'active' : '' }}" href="{{ route('catalog', ['availability' => 'preorder']) }}">Pre-order panen</a>
                     <a class="nav-link {{ request()->routeIs('eduwisata.*') ? 'active' : '' }}" href="{{ route('eduwisata.index') }}">Eduwisata</a>
                     <a class="nav-link {{ request()->routeIs('pelatihan.*') ? 'active' : '' }}" href="{{ route('pelatihan.index') }}">Pelatihan budidaya</a>
-
-                    @auth
-                        <details class="nav-menu-dropdown">
-                            <summary class="nav-link {{ request()->routeIs('orders.tracking', 'registrations.track', 'registrations.show') ? 'active' : '' }}">
-                                Aktivitas saya
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                                </svg>
-                            </summary>
-                            <div class="nav-menu-dropdown-panel">
-                                <a href="{{ route('profile.show') }}#pesanan">Pesanan saya</a>
-                                <a href="{{ route('registrations.track') }}">Reservasi saya</a>
-                            </div>
-                        </details>
-                        <details class="nav-menu-dropdown">
-                            <summary class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                                Akun saya
-                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                                </svg>
-                            </summary>
-                            <div class="nav-menu-dropdown-panel">
-                                <a href="{{ route('profile.show') }}">Akun saya</a>
-                                <form method="POST" action="{{ route('auth.logout') }}">
-                                    @csrf
-                                    <button type="submit">Keluar</button>
-                                </form>
-                            </div>
-                        </details>
-                    @else
-                        <a class="nav-link {{ request()->routeIs('auth.login') ? 'active' : '' }}" href="{{ route('auth.login') }}">Masuk dengan Google</a>
-                    @endauth
-
                     <a class="nav-link {{ request()->routeIs('about') ? 'active' : '' }}" href="{{ route('about') }}">Tentang Agrinova</a>
                     <a class="nav-link" href="{{ $waHelpUrl }}" target="_blank" rel="noopener">Bantuan &amp; kontak</a>
                 </div>
@@ -292,6 +259,32 @@
                             <span>{{ $cartCount }}</span>
                         @endif
                     </a>
+                    @auth
+                        <details class="nav-menu-dropdown nav-account-menu">
+                            <summary class="nav-account-trigger {{ request()->routeIs('orders.tracking', 'registrations.track', 'registrations.show') ? 'active' : '' }}" aria-label="Pesanan dan aktivitas">
+                                <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6"/></svg>
+                                <span>Aktivitas</span>
+                            </summary>
+                            <div class="nav-menu-dropdown-panel nav-menu-dropdown-panel--right">
+                                <a href="{{ route('profile.show') }}#pesanan">Pesanan saya</a>
+                                <a href="{{ route('registrations.track') }}">Reservasi saya</a>
+                            </div>
+                        </details>
+                        <details class="nav-menu-dropdown nav-profile-menu">
+                            <summary class="nav-profile-trigger {{ request()->routeIs('profile.*') ? 'active' : '' }}" aria-label="Menu profil">
+                                <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+                            </summary>
+                            <div class="nav-menu-dropdown-panel nav-menu-dropdown-panel--right">
+                                <a href="{{ route('profile.show') }}">Akun saya</a>
+                                <form method="POST" action="{{ route('auth.logout') }}">
+                                    @csrf
+                                    <button type="submit">Keluar</button>
+                                </form>
+                            </div>
+                        </details>
+                    @else
+                        <a class="nav-login-link {{ request()->routeIs('auth.login') ? 'active' : '' }}" href="{{ route('auth.login') }}">Masuk</a>
+                    @endauth
                 </div>
             </nav>
         </div>

@@ -27,8 +27,22 @@
                     <td><strong>{{ $order->order_number }}</strong><small>{{ $order->created_at->format('d M Y, H:i') }}</small></td>
                     <td><strong>{{ $order->customer_name }}</strong><small>{{ $order->customer_whatsapp }}</small></td>
                     <td>Rp {{ number_format((float) $order->total, 0, ',', '.') }}</td>
-                    <td><span class="admin-status admin-status--{{ $order->payment_status === 'paid' ? 'success' : 'muted' }}">{{ ucfirst($order->payment_status) }}</span></td>
-                    <td><span class="admin-status admin-status--{{ $order->status === 'canceled' ? 'danger' : 'info' }}">{{ $order->statusLabel() }}</span></td>
+                    <td><x-admin.status-badge
+                        type="payment"
+                        :record="$order->id"
+                        :status="$order->payment_status"
+                        :label="\App\Services\AdminStatusTransitionService::label('payment', $order->payment_status)"
+                        :options="app(\App\Services\AdminStatusTransitionService::class)->options('payment', $order)"
+                        :confirmed-total="$order->total"
+                        :confirmation="'Verifikasi pembayaran order ' . $order->order_number . ': pastikan dana sebesar Rp ' . number_format((float) $order->total, 0, ',', '.') . ' sudah diterima dan nominalnya sesuai total pesanan.' . ($order->payment_reference ? ' Referensi pembayaran: ' . $order->payment_reference . '.' : '') . ($order->notes ? ' Catatan order: ' . $order->notes : '')"
+                    /></td>
+                    <td><x-admin.status-badge
+                        type="order"
+                        :record="$order->id"
+                        :status="$order->status"
+                        :label="$order->statusLabel()"
+                        :options="app(\App\Services\AdminStatusTransitionService::class)->options('order', $order)"
+                    /></td>
                     <td><a href="{{ route('admin.orders.show', $order) }}" class="admin-text-link">Detail</a></td>
                 </tr>
             @empty

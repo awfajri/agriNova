@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\AdminStatusTransitionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -75,9 +76,14 @@ class AdminProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product, AdminStatusTransitionService $transitions): RedirectResponse
     {
-        $product->update($this->validated($request, $product));
+        $wasActive = $product->is_active;
+        $validated = $this->validated($request, $product);
+        $product->update($validated);
+        if ($wasActive !== $product->is_active) {
+            $transitions->recordChange('product', $product->id, $wasActive ? 'active' : 'inactive', $product->is_active ? 'active' : 'inactive');
+        }
 
         return redirect()->route('admin.products.index')->with('success', "Produk {$product->name} berhasil diperbarui.");
     }

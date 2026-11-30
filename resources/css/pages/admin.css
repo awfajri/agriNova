@@ -26,31 +26,6 @@
     background: transparent;
 }
 
-.admin-fab {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 40;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 16px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    background: #1b4332;
-    color: #ffffff;
-    box-shadow: 0 10px 24px rgba(17, 51, 43, 0.24);
-    font-size: 13px;
-    font-weight: 800;
-    text-decoration: none;
-}
-
-.admin-fab:hover {
-    background: #143326;
-    color: #ffffff;
-}
-
 /* Hilangkan marker panah bawaan browser di Chrome, Edge, Safari, Firefox */
 .agr-admin-dropdown-btn::-webkit-details-marker,
 .agr-admin-dropdown-btn::marker {
@@ -156,11 +131,6 @@
 }
 
 @media (max-width: 800px) {
-    .admin-fab {
-        right: 16px;
-        bottom: 16px;
-    }
-
     .admin-sidebar-footer {
         margin-top: 12px;
     }

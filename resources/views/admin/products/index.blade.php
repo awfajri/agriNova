@@ -59,7 +59,13 @@
                     <td>{{ $product->category->name ?? '—' }}</td>
                     <td>Rp {{ number_format((float) $product->price, 0, ',', '.') }}</td>
                     <td><span class="{{ $product->stock <= $product->min_order_quantity ? 'admin-stock-warning' : '' }}">{{ $product->stock }}</span></td>
-                    <td><span class="admin-status admin-status--{{ $product->is_active ? 'success' : 'muted' }}">{{ $product->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                    <td><x-admin.status-badge
+                        type="product"
+                        :record="$product->id"
+                        :status="$product->is_active ? 'active' : 'inactive'"
+                        :label="$product->is_active ? 'Aktif' : 'Nonaktif'"
+                        :options="app(\App\Services\AdminStatusTransitionService::class)->options('product', $product)"
+                    /></td>
                     <td class="admin-table-actions">
                         <a href="{{ route('admin.products.edit', $product) }}" class="admin-text-link">Edit</a>
                         <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Hapus produk {{ $product->name }} secara permanen? Riwayat order tetap tersimpan, tetapi data produk akan hilang.')">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProductReview;
+use App\Services\AdminStatusTransitionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,10 +24,10 @@ class AdminReviewController extends Controller
         return view('admin.reviews.index', compact('reviews'));
     }
 
-    public function update(Request $request, ProductReview $review): RedirectResponse
+    public function update(Request $request, ProductReview $review, AdminStatusTransitionService $transitions): RedirectResponse
     {
         $validated = $request->validate(['is_approved' => ['required', 'boolean']]);
-        $review->update(['is_approved' => $validated['is_approved']]);
+        $transitions->change('review', $review, $validated['is_approved'] ? 'approved' : 'hidden');
 
         return back()->with('success', 'Status ulasan berhasil diperbarui.');
     }

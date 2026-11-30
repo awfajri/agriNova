@@ -18,7 +18,13 @@
                     <td><strong>{{ $item->title }}</strong><small>{{ $item->description ?: 'Tanpa deskripsi' }}</small></td>
                     <td>{{ $item->category }}</td>
                     <td>{{ $item->sort_order }}</td>
-                    <td><span class="admin-status admin-status--{{ $item->is_active ? 'success' : 'muted' }}">{{ $item->is_active ? 'Tampil' : 'Disembunyikan' }}</span></td>
+                    <td><x-admin.status-badge
+                        type="gallery_item"
+                        :record="$item->id"
+                        :status="$item->is_active ? 'active' : 'inactive'"
+                        :label="$item->is_active ? 'Tampil' : 'Disembunyikan'"
+                        :options="app(\App\Services\AdminStatusTransitionService::class)->options('gallery_item', $item)"
+                    /></td>
                     <td class="admin-table-actions">
                         <a href="{{ route('admin.gallery.edit', $item) }}" class="admin-text-link">Edit</a>
                         @if ($item->is_active)

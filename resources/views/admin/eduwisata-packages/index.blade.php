@@ -33,7 +33,13 @@
                     <td>{{ $pkg->tag }}</td>
                     <td><strong>Rp {{ number_format($pkg->price, 0, ',', '.') }}</strong></td>
                     <td>{{ $pkg->quota }}</td>
-                    <td>{{ $pkg->is_active ? 'Aktif' : 'Nonaktif' }}</td>
+                    <td><x-admin.status-badge
+                        type="eduwisata_package"
+                        :record="$pkg->id"
+                        :status="$pkg->is_active ? 'active' : 'inactive'"
+                        :label="$pkg->is_active ? 'Aktif' : 'Nonaktif'"
+                        :options="app(\App\Services\AdminStatusTransitionService::class)->options('eduwisata_package', $pkg)"
+                    /></td>
                     <td style="display: flex; gap: 6px;">
                         <a href="{{ route('admin.eduwisata-packages.edit', $pkg) }}" class="admin-button admin-button--secondary">Edit</a>
                         <form method="POST" action="{{ route('admin.eduwisata-packages.destroy', $pkg) }}" onsubmit="return confirm('Hapus paket {{ $pkg->title }} secara permanen?')">

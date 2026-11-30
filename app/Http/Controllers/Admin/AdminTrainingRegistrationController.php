@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\TrainingRegistration;
+use App\Services\AdminStatusTransitionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -22,12 +23,12 @@ class AdminTrainingRegistrationController extends Controller
         return view('admin.training-registrations.index', compact('registrations'));
     }
 
-    public function update(Request $request, TrainingRegistration $registration): RedirectResponse
+    public function update(Request $request, TrainingRegistration $registration, AdminStatusTransitionService $transitions): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(['pending', 'confirmed', 'completed', 'rejected'])],
         ]);
-        $registration->update($validated);
+        $transitions->change('training_registration', $registration, $validated['status']);
 
         return back()->with('success', 'Status pendaftar pelatihan berhasil diperbarui.');
     }

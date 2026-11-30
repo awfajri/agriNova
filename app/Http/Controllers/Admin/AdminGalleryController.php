@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
+use App\Services\AdminStatusTransitionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -42,16 +43,24 @@ class AdminGalleryController extends Controller
         ]);
     }
 
-    public function update(Request $request, GalleryItem $gallery): RedirectResponse
+    public function update(Request $request, GalleryItem $gallery, AdminStatusTransitionService $transitions): RedirectResponse
     {
+        $wasActive = $gallery->is_active;
         $gallery->update($this->validated($request));
+        if ($wasActive !== $gallery->is_active) {
+            $transitions->recordChange('gallery_item', $gallery->id, $wasActive ? 'active' : 'inactive', $gallery->is_active ? 'active' : 'inactive');
+        }
 
         return redirect()->route('admin.gallery.index')->with('success', "Foto {$gallery->title} berhasil diperbarui.");
     }
 
-    public function destroy(GalleryItem $gallery): RedirectResponse
+    public function destroy(GalleryItem $gallery, AdminStatusTransitionService $transitions): RedirectResponse
     {
+        $wasActive = $gallery->is_active;
         $gallery->update(['is_active' => false]);
+        if ($wasActive) {
+            $transitions->recordChange('gallery_item', $gallery->id, 'active', 'inactive');
+        }
 
         return back()->with('success', "Foto {$gallery->title} disembunyikan dari galeri.");
     }

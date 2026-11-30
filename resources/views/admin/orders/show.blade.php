@@ -38,10 +38,7 @@
         </div>
     </section>
 
-    <form method="POST" action="{{ route('admin.orders.update', $order) }}" class="admin-form-panel">
-        @csrf
-        @method('PATCH')
-
+    <section class="admin-form-panel">
         <div class="admin-panel-head">
             <div>
                 <span class="eyebrow">Operasional</span>
@@ -49,30 +46,37 @@
             </div>
         </div>
 
-        <div class="admin-form-field">
-            <label for="order-status">Status order</label>
-            <select id="order-status" name="status" required>
-                @foreach (\App\Models\Order::statusOptions() as $status => $label)
-                    <option value="{{ $status }}" @selected(old('status', $order->status) === $status)>{{ $label }}</option>
-                @endforeach
-            </select>
+        <div class="order-detail-statuses">
+            <div><span>Status order</span><x-admin.status-badge
+                type="order"
+                :record="$order->id"
+                :status="$order->status"
+                :label="$order->statusLabel()"
+                :options="app(\App\Services\AdminStatusTransitionService::class)->options('order', $order)"
+            /></div>
+            <div><span>Status pembayaran</span><x-admin.status-badge
+                type="payment"
+                :record="$order->id"
+                :status="$order->payment_status"
+                :label="\App\Services\AdminStatusTransitionService::label('payment', $order->payment_status)"
+                :options="app(\App\Services\AdminStatusTransitionService::class)->options('payment', $order)"
+                :confirmed-total="$order->total"
+                :confirmation="'Verifikasi pembayaran order ' . $order->order_number . ': pastikan dana sebesar Rp ' . number_format((float) $order->total, 0, ',', '.') . ' sudah diterima dan nominalnya sesuai total pesanan.' . ($order->payment_reference ? ' Referensi pembayaran: ' . $order->payment_reference . '.' : '') . ($order->notes ? ' Catatan order: ' . $order->notes : '')"
+            /></div>
         </div>
 
-        <div class="admin-form-field">
-            <label for="payment-status">Status pembayaran</label>
-            <select id="payment-status" name="payment_status" required>
-                @foreach (['pending', 'paid', 'failure', 'expire', 'cancel', 'deny'] as $status)
-                    <option value="{{ $status }}" @selected(old('payment_status', $order->payment_status) === $status)>{{ ucfirst($status) }}</option>
-                @endforeach
-            </select>
-        </div>
+        <form method="POST" action="{{ route('admin.orders.update', $order) }}">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="status" value="{{ old('status', $order->status) }}">
 
-        <div class="admin-form-field">
-            <label for="order-notes">Catatan</label>
-            <textarea id="order-notes" name="notes" rows="5" maxlength="1000">{{ old('notes', $order->notes) }}</textarea>
-        </div>
+            <div class="admin-form-field">
+                <label for="order-notes">Catatan</label>
+                <textarea id="order-notes" name="notes" rows="5" maxlength="1000">{{ old('notes', $order->notes) }}</textarea>
+            </div>
 
-        <button type="submit" class="admin-button">Simpan perubahan</button>
-    </form>
+            <button type="submit" class="admin-button">Simpan perubahan</button>
+        </form>
+    </section>
 </div>
 @endsection

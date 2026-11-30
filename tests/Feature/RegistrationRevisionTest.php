@@ -158,15 +158,17 @@ class RegistrationRevisionTest extends TestCase
             ->assertSee('15.30 WIB');
     }
 
-    public function test_admin_layout_contains_dashboard_fab_outside_dashboard(): void
+    public function test_admin_layout_uses_sidebar_without_floating_dashboard_button(): void
     {
         $admin = \App\Models\User::factory()->create(['is_admin' => true]);
 
         $this->actingAs($admin)
             ->get(route('admin.eduwisata.index'))
             ->assertOk()
-            ->assertSee('Kembali ke dashboard')
-            ->assertSee('Dashboard');
+            ->assertSee('Dashboard')
+            ->assertSee('Manajemen Konten')
+            ->assertSee('Preferensi')
+            ->assertDontSee('class="admin-fab"', false);
 
         $this->get(route('admin.dashboard'))
             ->assertOk()

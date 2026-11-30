@@ -12,13 +12,17 @@ use Illuminate\View\View;
 
 class AdminTrainingController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $classes = TrainingClass::query()
             ->withCount('registrations')
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $query->where('title', 'like', '%' . $request->string('q')->trim() . '%');
+            })
             ->orderBy('sort_order')
             ->orderBy('title')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         return view('admin.trainings.index', compact('classes'));
     }
@@ -57,6 +61,10 @@ class AdminTrainingController extends Controller
 
     public function destroy(TrainingClass $training): RedirectResponse
     {
+        if ($training->registrations()->exists()) {
+            return back()->with('error', "Kelas {$training->title} tidak dapat dihapus karena masih memiliki data pendaftar.");
+        }
+
         $training->delete();
 
         return back()->with('success', "Kelas {$training->title} berhasil dihapus.");

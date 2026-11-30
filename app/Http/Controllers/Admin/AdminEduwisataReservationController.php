@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\EduwisataReservation;
+use App\Services\AdminStatusTransitionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,12 +24,12 @@ class AdminEduwisataReservationController extends Controller
         return view('admin.eduwisata.index', compact('reservations'));
     }
 
-    public function update(Request $request, EduwisataReservation $reservation): RedirectResponse
+    public function update(Request $request, EduwisataReservation $reservation, AdminStatusTransitionService $transitions): RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(['pending', 'confirmed', 'completed', 'rejected'])],
         ]);
-        $reservation->update($validated);
+        $transitions->change('eduwisata_reservation', $reservation, $validated['status']);
 
         return back()->with('success', 'Status reservasi eduwisata berhasil diperbarui.');
     }

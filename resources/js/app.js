@@ -3,6 +3,8 @@ import "./copy-clipboard";
 import "./product-qty";
 import "./eduwisata";
 import "./mobile-nav";
+import "./admin-dashboard";
+import "./admin-status";
 import "./product-detail";
 import * as bootstrap from "bootstrap";
 import { initReveal } from "./reveal";

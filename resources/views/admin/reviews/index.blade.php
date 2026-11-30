@@ -75,18 +75,19 @@
                         </div>
                     </td>
                     <td>
-                        <span class="admin-status admin-status--{{ $review->is_approved ? 'success' : 'muted' }}">{{ $review->is_approved ? 'Tampil' : 'Disembunyikan' }}</span>
+                        <x-admin.status-badge
+                            type="review"
+                            :record="$review->id"
+                            :status="$review->is_approved ? 'approved' : 'hidden'"
+                            :label="$review->is_approved ? 'Tampil' : 'Disembunyikan'"
+                            :options="app(\App\Services\AdminStatusTransitionService::class)->options('review', $review)"
+                        />
                     </td>
                     <td class="admin-table-actions">
                         @if (! $review->admin_reply)
                             <button type="button" class="admin-text-button" style="color: #236e59; font-weight: 600;" onclick="toggleReplyBox({{ $review->id }})">Balas</button>
                         @endif
 
-                        <form method="POST" action="{{ route('admin.reviews.update', $review) }}">
-                            @csrf @method('PATCH')
-                            <input type="hidden" name="is_approved" value="{{ $review->is_approved ? 0 : 1 }}">
-                            <button type="submit" class="admin-text-button">{{ $review->is_approved ? 'Sembunyikan' : 'Tampilkan' }}</button>
-                        </form>
                         <form id="delete-review-form-{{ $review->id }}" method="POST" action="{{ route('admin.reviews.destroy', $review) }}">
                             @csrf @method('DELETE')
                             <button type="button" class="admin-danger-link" style="background: none; border: none; cursor: pointer;" onclick="openConfirmModal('Hapus Ulasan?', 'Ulasan dari pembeli ini akan dihapus permanen dari sistem.', document.getElementById('delete-review-form-{{ $review->id }}'))">Hapus</button>

@@ -7,6 +7,7 @@ use App\Models\Banner;
 use App\Models\PreOrder;
 use App\Models\Product;
 use App\Models\SiteSetting;
+use App\Services\AdminStatusTransitionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -102,10 +103,18 @@ class AdminPreOrderController extends Controller
         ]);
     }
 
-    public function update(Request $request, PreOrder $preorder): RedirectResponse
+    public function update(Request $request, PreOrder $preorder, AdminStatusTransitionService $transitions): RedirectResponse
     {
+        $wasActive = $preorder->is_active;
         $preorder->update($this->validated($request, $preorder));
-        Product::query()->whereKey($preorder->product_id)->update(['is_preorder' => $preorder->is_active]);
+        $hasActivePreorder = PreOrder::query()
+            ->where('product_id', $preorder->product_id)
+            ->where('is_active', true)
+            ->exists();
+        Product::query()->whereKey($preorder->product_id)->update(['is_preorder' => $hasActivePreorder]);
+        if ($wasActive !== $preorder->is_active) {
+            $transitions->recordChange('preorder', $preorder->id, $wasActive ? 'active' : 'inactive', $preorder->is_active ? 'active' : 'inactive');
+        }
 
         return redirect()->route('admin.preorders.index')->with('success', 'Pre-order berhasil diperbarui.');
     }

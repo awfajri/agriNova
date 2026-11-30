@@ -10,7 +10,9 @@ use App\Http\Controllers\Admin\AdminGalleryController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPreOrderController;
 use App\Http\Controllers\Admin\AdminProductController;
+use App\Http\Controllers\Admin\AdminRevenueController;
 use App\Http\Controllers\Admin\AdminReviewController;
+use App\Http\Controllers\Admin\AdminStatusController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminTrainingController;
 use App\Http\Controllers\Admin\AdminTrainingRegistrationController;
@@ -25,6 +27,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('/logout', [AdminAuthController::class, 'destroy'])->name('logout');
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/revenue', [AdminRevenueController::class, 'data'])->name('revenue.data');
+        Route::get('/revenue/export', [AdminRevenueController::class, 'export'])->name('revenue.export');
+        Route::post('/status/{type}/{record}', [AdminStatusController::class, 'update'])
+            ->whereNumber('record')
+            ->name('status.update');
 
         // Master Produk & Layanan (Dropdown Produk)
         Route::resource('products', AdminProductController::class)->except(['show']);

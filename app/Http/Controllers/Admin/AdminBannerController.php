@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
+use App\Services\AdminStatusTransitionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -51,7 +52,7 @@ class AdminBannerController extends Controller
         return back()->with('success', 'Banner baru berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Banner $banner): RedirectResponse
+    public function update(Request $request, Banner $banner, AdminStatusTransitionService $transitions): RedirectResponse
     {
         $validated = $request->validate([
             'banner_image_file' => ['nullable', 'image', 'max:5120'],
@@ -79,6 +80,7 @@ class AdminBannerController extends Controller
             $imagePath = $validated['banner_image_path'];
         }
 
+        $wasActive = $banner->is_active;
         $banner->update([
             'title' => $validated['title'] ?? null,
             'eyebrow' => $validated['eyebrow'] ?? null,
@@ -90,13 +92,18 @@ class AdminBannerController extends Controller
             'is_countdown' => $request->boolean('is_countdown'),
             'countdown_end_at' => $validated['countdown_end_at'] ?? null,
         ]);
+        if ($wasActive !== $banner->is_active) {
+            $transitions->recordChange('banner', $banner->id, $wasActive ? 'active' : 'inactive', $banner->is_active ? 'active' : 'inactive');
+        }
 
         return back()->with('success', 'Banner berhasil diperbarui.');
     }
 
-    public function toggle(Banner $banner): RedirectResponse
+    public function toggle(Banner $banner, AdminStatusTransitionService $transitions): RedirectResponse
     {
+        $wasActive = $banner->is_active;
         $banner->update(['is_active' => ! $banner->is_active]);
+        $transitions->recordChange('banner', $banner->id, $wasActive ? 'active' : 'inactive', $banner->is_active ? 'active' : 'inactive');
 
         $status = $banner->is_active ? 'diaktifkan' : 'dinonaktifkan';
 

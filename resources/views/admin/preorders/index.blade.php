@@ -134,7 +134,7 @@
                         <td style="font-weight: 700; text-align: center;">{{ $b->order }}</td>
                         <td>
                             @if ($b->is_countdown)
-                                <span class="admin-status admin-status--info" style="font-size: 11px; display: inline-flex; align-items: center; gap: 4px;">
+                                <span class="admin-status admin-status--info">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                     <span>Aktif</span>
                                 </span>
@@ -150,13 +150,13 @@
                             @endif
                         </td>
                         <td>
-                            <form method="POST" action="{{ route('admin.banners.toggle', $b) }}" style="display: inline;">
-                                @csrf @method('PATCH')
-                                <button type="submit" class="admin-status admin-status--{{ $b->is_active ? 'success' : 'muted' }}" style="border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; transition: transform 0.15s ease;" title="Klik untuk {{ $b->is_active ? 'menonaktifkan' : 'mengaktifkan' }} banner">
-                                    <span style="width: 7px; height: 7px; border-radius: 50%; background-color: {{ $b->is_active ? '#15803d' : '#9ca3af' }}; display: inline-block;"></span>
-                                    <span>{{ $b->is_active ? 'Aktif' : 'Nonaktif' }}</span>
-                                </button>
-                            </form>
+                            <x-admin.status-badge
+                                type="banner"
+                                :record="$b->id"
+                                :status="$b->is_active ? 'active' : 'inactive'"
+                                :label="$b->is_active ? 'Aktif' : 'Nonaktif'"
+                                :options="app(\App\Services\AdminStatusTransitionService::class)->options('banner', $b)"
+                            />
                         </td>
                         <td class="admin-table-actions" style="text-align: right; white-space: nowrap;">
                             <div style="display: inline-flex; align-items: center; gap: 6px;">
@@ -254,7 +254,13 @@
                     <td>{{ $preorder->harvest_date?->translatedFormat('d M Y') ?? '-' }}</td>
                     <td>{{ $preorder->booking_close_at?->format('d M Y, H:i') ?? '-' }}</td>
                     <td>{{ $preorder->slot_booked }} / {{ $preorder->slot_available }}</td>
-                    <td><span class="admin-status admin-status--{{ $preorder->is_active ? 'success' : 'muted' }}">{{ $preorder->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
+                    <td><x-admin.status-badge
+                        type="preorder"
+                        :record="$preorder->id"
+                        :status="$preorder->is_active ? 'active' : 'inactive'"
+                        :label="$preorder->is_active ? 'Aktif' : 'Nonaktif'"
+                        :options="app(\App\Services\AdminStatusTransitionService::class)->options('preorder', $preorder)"
+                    /></td>
                     <td class="admin-table-actions">
                         <a href="{{ route('admin.preorders.edit', $preorder) }}" class="admin-text-button">Edit</a>
                         <form id="delete-preorder-form-{{ $preorder->id }}" method="POST" action="{{ route('admin.preorders.destroy', $preorder) }}">
