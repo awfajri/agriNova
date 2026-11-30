@@ -65,9 +65,9 @@ class AdminEduwisataPackageController extends Controller
 
     public function destroy(EduwisataPackage $eduwisataPackage): RedirectResponse
     {
-        $eduwisataPackage->update(['is_active' => false]);
+        $eduwisataPackage->delete();
 
-        return back()->with('success', "Paket {$eduwisataPackage->title} dinonaktifkan.");
+        return back()->with('success', "Paket {$eduwisataPackage->title} berhasil dihapus.");
     }
 
     private function validated(Request $request, ?EduwisataPackage $package = null): array
@@ -109,7 +109,7 @@ class AdminEduwisataPackageController extends Controller
             'image' => $validated['image'] ?: 'images/edukasi2.webp',
             'highlights' => $highlights,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
-            'is_active' => $request->boolean('is_active'),
+            'is_active' => $package?->is_active ?? true,
         ];
     }
 }

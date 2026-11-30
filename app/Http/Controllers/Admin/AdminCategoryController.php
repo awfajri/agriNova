@@ -56,12 +56,12 @@ class AdminCategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        if ($category->products()->exists()) {
-            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki produk.');
-        }
+        $productCount = $category->products()->count();
 
         $category->delete();
 
-        return back()->with('success', 'Kategori produk berhasil dihapus.');
+        return back()->with('success', $productCount > 0
+            ? "Kategori {$category->name} dan {$productCount} produk di dalamnya berhasil dihapus."
+            : 'Kategori produk berhasil dihapus.');
     }
 }

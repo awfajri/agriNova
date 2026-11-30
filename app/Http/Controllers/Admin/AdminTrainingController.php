@@ -57,9 +57,9 @@ class AdminTrainingController extends Controller
 
     public function destroy(TrainingClass $training): RedirectResponse
     {
-        $training->update(['is_available' => false, 'status' => 'Nonaktif']);
+        $training->delete();
 
-        return back()->with('success', "Kelas {$training->title} dinonaktifkan.");
+        return back()->with('success', "Kelas {$training->title} berhasil dihapus.");
     }
 
     private function validated(Request $request, ?TrainingClass $training = null): array
@@ -86,7 +86,7 @@ class AdminTrainingController extends Controller
             : Str::slug($validated['title']);
         $validated['highlights'] = $this->linesToArray($validated['highlights'] ?? null);
         $validated['materials'] = $this->linesToArray($validated['materials'] ?? null);
-        $validated['is_available'] = $request->boolean('is_available');
+        $validated['is_available'] = $training?->is_available ?? true;
         $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
 
         return $validated;

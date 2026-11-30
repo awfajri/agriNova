@@ -57,10 +57,10 @@
                             <button type="submit" form="update-cat-{{ $category->id }}" class="admin-button admin-button--secondary">
                                 Simpan
                             </button>
-                            <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Hapus kategori {{ $category->name }}?')">
+                            <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" onsubmit="return confirm('Hapus kategori {{ $category->name }} secara permanen? {{ $category->products_count }} produk di dalamnya juga akan dihapus.')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="admin-button admin-button--danger" @disabled($category->products_count > 0)>
+                                <button type="submit" class="admin-button admin-button--danger">
                                     Hapus
                                 </button>
                             </form>

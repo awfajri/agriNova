@@ -62,12 +62,10 @@
                     <td><span class="admin-status admin-status--{{ $product->is_active ? 'success' : 'muted' }}">{{ $product->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
                     <td class="admin-table-actions">
                         <a href="{{ route('admin.products.edit', $product) }}" class="admin-text-link">Edit</a>
-                        @if ($product->is_active)
-                            <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Nonaktifkan produk ini?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="admin-danger-link">Nonaktifkan</button>
-                            </form>
-                        @endif
+                        <form method="POST" action="{{ route('admin.products.destroy', $product) }}" onsubmit="return confirm('Hapus produk {{ $product->name }} secara permanen? Riwayat order tetap tersimpan, tetapi data produk akan hilang.')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="admin-danger-link">Hapus</button>
+                        </form>
                     </td>
                 </tr>
             @empty

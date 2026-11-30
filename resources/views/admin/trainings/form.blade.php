@@ -65,9 +65,6 @@
             <textarea id="training-description" name="description" rows="6" maxlength="10000">{{ old('description', $class->description) }}</textarea>
         </div>
     </div>
-    <div class="admin-check-grid">
-        <label><input type="checkbox" name="is_available" value="1" @checked(old('is_available', $class->exists ? $class->is_available : true))> Kelas tampil di website</label>
-    </div>
     <div class="admin-form-actions">
         <a href="{{ route('admin.trainings.index') }}" class="admin-button admin-button--secondary">Batal</a>
         <button type="submit" class="admin-button">Simpan kelas</button>

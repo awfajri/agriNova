@@ -60,10 +60,6 @@
         </div>
     </div>
 
-    <div class="admin-check-grid">
-        <label><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $package->exists ? $package->is_active : true))> Paket aktif ditampilkan</label>
-    </div>
-
     <div class="admin-form-actions">
         <a href="{{ route('admin.eduwisata-packages.index') }}" class="admin-button admin-button--secondary">Batal</a>
         <button type="submit" class="admin-button">Simpan Paket Eduwisata</button>

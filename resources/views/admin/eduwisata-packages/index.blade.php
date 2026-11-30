@@ -36,10 +36,10 @@
                     <td>{{ $pkg->is_active ? 'Aktif' : 'Nonaktif' }}</td>
                     <td style="display: flex; gap: 6px;">
                         <a href="{{ route('admin.eduwisata-packages.edit', $pkg) }}" class="admin-button admin-button--secondary">Edit</a>
-                        <form method="POST" action="{{ route('admin.eduwisata-packages.destroy', $pkg) }}" onsubmit="return confirm('Nonaktifkan {{ $pkg->title }}?')">
+                        <form method="POST" action="{{ route('admin.eduwisata-packages.destroy', $pkg) }}" onsubmit="return confirm('Hapus paket {{ $pkg->title }} secara permanen?')">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="admin-button admin-button--danger">Nonaktifkan</button>
+                            <button type="submit" class="admin-button admin-button--danger">Hapus</button>
                         </form>
                     </td>
                 </tr>

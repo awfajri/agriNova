@@ -84,9 +84,9 @@ class AdminProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
-        $product->update(['is_active' => false]);
+        $product->delete();
 
-        return back()->with('success', "Produk {$product->name} dinonaktifkan agar riwayat order tetap aman.");
+        return back()->with('success', "Produk {$product->name} beserta pre-order-nya berhasil dihapus.");
     }
 
     private function validated(Request $request, ?Product $product = null): array

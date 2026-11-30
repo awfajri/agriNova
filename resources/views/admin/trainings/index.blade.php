@@ -22,12 +22,10 @@
                     <td><span class="admin-status admin-status--{{ $class->is_available ? 'success' : 'muted' }}">{{ $class->is_available ? $class->status : 'Nonaktif' }}</span></td>
                     <td class="admin-table-actions">
                         <a href="{{ route('admin.trainings.edit', $class) }}" class="admin-text-link">Edit</a>
-                        @if ($class->is_available)
-                            <form method="POST" action="{{ route('admin.trainings.destroy', $class) }}" onsubmit="return confirm('Nonaktifkan kelas ini?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="admin-danger-link">Nonaktifkan</button>
-                            </form>
-                        @endif
+                        <form method="POST" action="{{ route('admin.trainings.destroy', $class) }}" onsubmit="return confirm('Hapus kelas {{ $class->title }} secara permanen? Data pendaftar tetap tersimpan.')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="admin-danger-link">Hapus</button>
+                        </form>
                     </td>
                 </tr>
             @empty
