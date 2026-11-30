@@ -248,7 +248,9 @@
                         <details class="nav-menu-dropdown">
                             <summary class="nav-link {{ request()->routeIs('orders.tracking', 'registrations.track', 'registrations.show') ? 'active' : '' }}">
                                 Aktivitas saya
-                                <span aria-hidden="true">⌄</span>
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                </svg>
                             </summary>
                             <div class="nav-menu-dropdown-panel">
                                 <a href="{{ route('profile.show') }}#pesanan">Pesanan saya</a>
