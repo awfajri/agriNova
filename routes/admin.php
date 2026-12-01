@@ -22,7 +22,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
         Route::post('/login', [AdminAuthController::class, 'store'])
-            ->middleware('throttle:5,1')
+            ->middleware('throttle:admin-login')
             ->name('login.store');
     });
 
