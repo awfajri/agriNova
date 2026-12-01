@@ -145,4 +145,40 @@ class AdminBannerTest extends TestCase
         $response->assertSee('Slide Banner Tokopedia 2');
         $response->assertSee('data-catalog-slider', false);
     }
+
+    public function test_banner_upload_rejects_svg(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdmin();
+
+        // SVG bisa memuat <script> dan akan dieksekusi saat dibuka langsung.
+        $file = UploadedFile::fake()->createWithContent(
+            'jahat.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+        );
+
+        $response = $this->actingAs($admin)->post(route('admin.banners.store'), [
+            'banner_image_file' => $file,
+            'title' => 'Uji SVG',
+        ]);
+
+        $response->assertSessionHasErrors('banner_image_file');
+        $this->assertDatabaseMissing('banners', ['title' => 'Uji SVG']);
+    }
+
+    public function test_banner_upload_rejects_php_file(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdmin();
+
+        $file = UploadedFile::fake()->createWithContent('shell.php', '<?php echo "pwned";');
+
+        $response = $this->actingAs($admin)->post(route('admin.banners.store'), [
+            'banner_image_file' => $file,
+            'title' => 'Uji PHP',
+        ]);
+
+        $response->assertSessionHasErrors('banner_image_file');
+        $this->assertDatabaseMissing('banners', ['title' => 'Uji PHP']);
+    }
 }

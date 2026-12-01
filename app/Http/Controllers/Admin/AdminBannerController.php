@@ -14,7 +14,7 @@ class AdminBannerController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'banner_image_file' => ['nullable', 'image', 'max:5120'],
+            'banner_image_file' => ['nullable', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'banner_image_path' => ['nullable', 'string', 'max:500'],
             'title' => ['nullable', 'string', 'max:255'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
@@ -55,7 +55,7 @@ class AdminBannerController extends Controller
     public function update(Request $request, Banner $banner, AdminStatusTransitionService $transitions): RedirectResponse
     {
         $validated = $request->validate([
-            'banner_image_file' => ['nullable', 'image', 'max:5120'],
+            'banner_image_file' => ['nullable', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'banner_image_path' => ['nullable', 'string', 'max:500'],
             'title' => ['nullable', 'string', 'max:255'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
