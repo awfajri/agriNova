@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
-        Route::post('/login', [AdminAuthController::class, 'store'])->name('login.store');
+        Route::post('/login', [AdminAuthController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('login.store');
     });
 
     Route::middleware(['auth', 'admin'])->group(function () {
