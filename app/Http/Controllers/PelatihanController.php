@@ -104,6 +104,13 @@ class PelatihanController extends Controller
             'notes' => $validated['catatan'] ?? null,
         ]);
 
+        // Pendaftar yang baru membuat record ini adalah pemiliknya: tandai di sesi supaya
+        // halaman konfirmasi langsung terbuka tanpa harus verifikasi ulang lewat form lacak.
+        $request->session()->put('verified_registration', [
+            'type' => 'pelatihan',
+            'id' => (int) $registration->getKey(),
+        ]);
+
         return redirect()->route('registrations.show', ['pelatihan', $registration->reference_number]);
     }
 

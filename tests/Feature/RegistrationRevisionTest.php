@@ -102,10 +102,128 @@ class RegistrationRevisionTest extends TestCase
             'preferred_date' => '2026-12-10',
         ]);
 
+        // Halaman konfirmasi hanya terbuka setelah verifikasi dua faktor lewat form lacak.
+        $this->post(route('registrations.lookup'), [
+            'reference_number' => $registration->reference_number,
+            'whatsapp' => $registration->whatsapp,
+        ])->assertRedirect(route('registrations.show', ['pelatihan', $registration->reference_number]));
+
         $this->get(route('registrations.show', ['pelatihan', $registration->reference_number]))
             ->assertOk()
             ->assertSee('Tanggal pelatihan')
             ->assertSee('10 Des 2026');
+    }
+
+    public function test_confirmation_page_cannot_be_opened_with_reference_alone(): void
+    {
+        $class = TrainingClass::query()->create([
+            'slug' => 'pelatihan-hidroponik',
+            'category' => 'Hidroponik',
+            'title' => 'Pelatihan Hidroponik',
+            'price' => 100000,
+            'duration' => '1 hari',
+            'schedule' => 'Fleksibel',
+            'capacity' => 20,
+            'status' => 'Tersedia',
+            'is_available' => true,
+        ]);
+
+        $registration = TrainingRegistration::query()->create([
+            'training_class_id' => $class->id,
+            'reference_number' => 'TRN-261127-TEST05',
+            'class_title' => $class->title,
+            'name' => 'Nadia',
+            'whatsapp' => '628123456789',
+            'email' => 'nadia@example.com',
+            'participants' => 2,
+            'preferred_date' => '2026-12-10',
+        ]);
+
+        // Tanpa POST /lacak-pendaftaran lebih dulu, referensi saja tidak boleh membuka data.
+        $this->get(route('registrations.show', ['pelatihan', $registration->reference_number]))
+            ->assertRedirect(route('registrations.track'))
+            ->assertSessionHasErrors('reference_number')
+            ->assertDontSee('628123456789');
+
+        // Verifikasi dengan nomor yang salah juga tidak boleh membuka halaman konfirmasi.
+        $this->post(route('registrations.lookup'), [
+            'reference_number' => $registration->reference_number,
+            'whatsapp' => '628000000000',
+        ])->assertSessionHasErrors('reference_number');
+
+        $this->get(route('registrations.show', ['pelatihan', $registration->reference_number]))
+            ->assertRedirect(route('registrations.track'));
+    }
+
+    public function test_reference_existence_is_not_observable_without_verification(): void
+    {
+        $class = TrainingClass::query()->create([
+            'slug' => 'pelatihan-hidroponik',
+            'category' => 'Hidroponik',
+            'title' => 'Pelatihan Hidroponik',
+            'price' => 100000,
+            'duration' => '1 hari',
+            'schedule' => 'Fleksibel',
+            'capacity' => 20,
+            'status' => 'Tersedia',
+            'is_available' => true,
+        ]);
+
+        $registration = TrainingRegistration::query()->create([
+            'training_class_id' => $class->id,
+            'reference_number' => 'TRN-261127-TEST06',
+            'class_title' => $class->title,
+            'name' => 'Nadia',
+            'whatsapp' => '628123456789',
+            'email' => 'nadia@example.com',
+            'participants' => 2,
+            'preferred_date' => '2026-12-10',
+        ]);
+
+        // Referensi yang ADA dan yang TIDAK ADA harus menghasilkan respons yang sama,
+        // supaya tidak bisa dipakai menebak referensi mana yang valid.
+        $ada = $this->get(route('registrations.show', ['pelatihan', $registration->reference_number]));
+        $tidakAda = $this->get(route('registrations.show', ['pelatihan', 'TRN-000000-ZZZZZZ']));
+
+        $ada->assertRedirect(route('registrations.track'));
+        $tidakAda->assertRedirect(route('registrations.track'));
+        $this->assertSame($ada->getStatusCode(), $tidakAda->getStatusCode());
+    }
+
+    public function test_confirmation_page_opens_right_after_registering(): void
+    {
+        $class = TrainingClass::query()->create([
+            'slug' => 'pelatihan-hidroponik',
+            'category' => 'Hidroponik',
+            'title' => 'Pelatihan Hidroponik',
+            'price' => 100000,
+            'duration' => '1 hari',
+            'schedule' => 'Fleksibel',
+            'capacity' => 20,
+            'status' => 'Tersedia',
+            'is_available' => true,
+        ]);
+
+        $user = \App\Models\User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('pelatihan.register', $class->slug), [
+            'nama' => 'Nadia',
+            'whatsapp' => '08123456789',
+            'email' => 'nadia@example.com',
+            'instansi' => 'SMAN 1',
+            'jumlah_peserta' => 2,
+            'tanggal_pelatihan' => now()->addDays(7)->toDateString(),
+        ]);
+
+        $registration = TrainingRegistration::query()->latest('id')->firstOrFail();
+
+        // Pendaftar yang baru membuat record ini harus langsung melihat halaman konfirmasi,
+        // bukan dilempar ke form lacak.
+        $response->assertRedirect(route('registrations.show', ['pelatihan', $registration->reference_number]));
+
+        $this->get(route('registrations.show', ['pelatihan', $registration->reference_number]))
+            ->assertOk()
+            ->assertSee('Tanggal pelatihan');
     }
 
     public function test_public_pages_include_revision_navigation_and_session_options(): void

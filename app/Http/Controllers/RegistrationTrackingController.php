@@ -47,21 +47,47 @@ class RegistrationTrackingController extends Controller
                 ->withErrors(['reference_number' => 'Data tidak ditemukan. Pastikan kode referensi dan nomor WhatsApp sudah benar.']);
         }
 
+        // Tandai record ini sudah lolos verifikasi dua faktor di sesi ini.
+        // Halaman detail hanya mau menyajikan record yang ada di sini.
+        $request->session()->put('verified_registration', [
+            'type' => $type,
+            'id' => (int) $record->getKey(),
+        ]);
+
         return redirect()->route('registrations.show', [$type, $record->reference_number]);
     }
 
-    public function show(string $type, string $reference): View
+    public function show(Request $request, string $type, string $reference): View|RedirectResponse
     {
         abort_unless(in_array($type, ['pelatihan', 'eduwisata'], true), 404);
+
+        // Verifikasi sesi diperiksa lebih dulu, sebelum database disentuh. Kalau lookup
+        // dijalankan duluan, beda antara 302 (referensi ada) dan 404 (referensi tidak ada)
+        // bisa dipakai menebak referensi mana yang valid tanpa nomor WhatsApp.
+        $verified = $request->session()->get('verified_registration');
+
+        if (! is_array($verified) || ($verified['type'] ?? null) !== $type) {
+            return redirect()
+                ->route('registrations.track')
+                ->withErrors(['reference_number' => 'Silakan verifikasi kode referensi dan nomor WhatsApp terlebih dahulu.']);
+        }
 
         $registration = $type === 'pelatihan'
             ? TrainingRegistration::query()
                 ->with('trainingClass')
                 ->where('reference_number', strtoupper($reference))
-                ->firstOrFail()
+                ->first()
             : EduwisataReservation::query()
                 ->where('reference_number', strtoupper($reference))
-                ->firstOrFail();
+                ->first();
+
+        // Referensi tidak ada dan referensi milik orang lain diperlakukan sama:
+        // satu jenis respons, supaya tidak ada sinyal yang bisa dibaca penyerang.
+        if (! $registration || (int) ($verified['id'] ?? 0) !== (int) $registration->getKey()) {
+            return redirect()
+                ->route('registrations.track')
+                ->withErrors(['reference_number' => 'Silakan verifikasi kode referensi dan nomor WhatsApp terlebih dahulu.']);
+        }
 
         $whatsappUrl = $this->buildWhatsAppUrl($type, $registration);
 

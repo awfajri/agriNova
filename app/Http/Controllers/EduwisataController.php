@@ -97,6 +97,13 @@ class EduwisataController extends Controller
             'notes' => $validated['catatan'] ?? null,
         ]);
 
+        // Pendaftar yang baru membuat record ini adalah pemiliknya: tandai di sesi supaya
+        // halaman konfirmasi langsung terbuka tanpa harus verifikasi ulang lewat form lacak.
+        $request->session()->put('verified_registration', [
+            'type' => 'eduwisata',
+            'id' => (int) $reservation->getKey(),
+        ]);
+
         return redirect()->route('registrations.show', ['eduwisata', $reservation->reference_number]);
     }
 

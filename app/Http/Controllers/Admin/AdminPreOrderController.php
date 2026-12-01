@@ -40,7 +40,7 @@ class AdminPreOrderController extends Controller
     public function updateBanner(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'banner_image_file' => ['nullable', 'image', 'max:4096'],
+            'banner_image_file' => ['nullable', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'banner_image_path' => ['nullable', 'string', 'max:500'],
             'cta_text' => ['required', 'string', 'max:80'],
             'cta_url' => ['nullable', 'string', 'max:500'],
