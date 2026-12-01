@@ -10,6 +10,10 @@
     @endphp
     <title>@yield('title', $defaultSiteName)</title>
     <meta name="description" content="@yield('meta_description', $defaultSeoDescription)">
+    @if (request()->routeIs('registrations.show'))
+        {{-- Halaman ini menampilkan data pribadi pendaftar: jangan sampai diindeks mesin pencari. --}}
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="@yield('body_class')">
