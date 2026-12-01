@@ -23,6 +23,14 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
+        // Sembunyikan versi PHP. expose_php menambahkan X-Powered-By di level SAPI,
+        // bukan lewat objek Response, jadi membuangnya dari header bag saja tidak cukup —
+        // header_remove() yang benar-benar menghapusnya dari respons yang dikirim.
+        if (function_exists('header_remove')) {
+            header_remove('X-Powered-By');
+        }
+        $response->headers->remove('X-Powered-By');
+
         // HSTS dikirim saat request sudah HTTPS, ATAU saat aplikasi berjalan di produksi.
         // Di belakang proxy platform (Railway), koneksi ke PHP datang sebagai HTTP sehingga
         // $request->secure() bernilai false walaupun pengunjung memakai HTTPS. Tanpa cabang

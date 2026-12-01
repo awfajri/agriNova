@@ -26,6 +26,14 @@ class SecurityHeadersTest extends TestCase
         $notFound->assertHeader('X-Frame-Options', 'SAMEORIGIN');
     }
 
+    public function test_php_version_banner_is_not_sent(): void
+    {
+        // expose_php menambahkan X-Powered-By di level SAPI. Middleware membuangnya
+        // supaya versi PHP tidak terbaca publik dan tidak memandu pemilihan exploit.
+        $this->get('/')->assertHeaderMissing('X-Powered-By');
+        $this->get('/admin/login')->assertHeaderMissing('X-Powered-By');
+    }
+
     public function test_hsts_is_not_sent_on_plain_http_in_local(): void
     {
         $response = $this->get('/');
