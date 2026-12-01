@@ -84,7 +84,7 @@ class PelatihanController extends Controller
 
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:120'],
-            'whatsapp' => ['required', 'string', 'max:30'],
+            'whatsapp' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s.-]{8,30}$/'],
             'email' => ['nullable', 'email', 'max:120'],
             'instansi' => ['nullable', 'string', 'max:120'],
             'jumlah_peserta' => ['required', 'integer', 'min:1', 'max:50'],

@@ -67,7 +67,7 @@ class EduwisataController extends Controller
             'package_slug' => ['required', 'string'],
             'nama_pic' => ['required', 'string', 'max:120'],
             'asal_rombongan' => ['nullable', 'string', 'max:150'],
-            'whatsapp' => ['required', 'string', 'max:30'],
+            'whatsapp' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\s.-]{8,30}$/'],
             'tanggal_kunjungan' => ['required', 'date'],
             'sesi_waktu' => [
                 'required',

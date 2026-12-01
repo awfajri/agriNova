@@ -190,6 +190,64 @@ class RegistrationRevisionTest extends TestCase
         $this->assertSame($ada->getStatusCode(), $tidakAda->getStatusCode());
     }
 
+    public function test_non_numeric_phone_cannot_verify_a_record_with_non_numeric_phone(): void
+    {
+        // Nomor tersimpan rusak: tidak menyisakan satu digit pun. Tanpa penjagaan,
+        // "abc" dan "xyz" sama-sama dinormalisasi jadi string kosong lalu dianggap cocok,
+        // sehingga faktor kedua bisa dilewati dengan mengetik huruf sembarang.
+        $registration = TrainingRegistration::query()->create([
+            'reference_number' => 'TRN-261127-TEST07',
+            'class_title' => 'Pelatihan Hidroponik',
+            'name' => 'Nadia',
+            'whatsapp' => 'abc',
+            'email' => 'nadia@example.com',
+            'participants' => 2,
+            'preferred_date' => '2026-12-10',
+        ]);
+
+        $this->from(route('registrations.track'))
+            ->post(route('registrations.lookup'), [
+                'reference_number' => $registration->reference_number,
+                'whatsapp' => 'xyz',
+            ])
+            ->assertRedirect(route('registrations.track'))
+            ->assertSessionHasErrors('whatsapp');
+
+        $this->get(route('registrations.show', ['pelatihan', $registration->reference_number]))
+            ->assertRedirect(route('registrations.track'));
+    }
+
+    public function test_registration_form_rejects_phone_without_digits(): void
+    {
+        $class = TrainingClass::query()->create([
+            'slug' => 'pelatihan-hidroponik',
+            'category' => 'Hidroponik',
+            'title' => 'Pelatihan Hidroponik',
+            'price' => 100000,
+            'duration' => '1 hari',
+            'schedule' => 'Fleksibel',
+            'capacity' => 20,
+            'status' => 'Tersedia',
+            'is_available' => true,
+        ]);
+
+        $user = \App\Models\User::factory()->create();
+
+        $this->actingAs($user)
+            ->from(route('pelatihan.create', $class->slug))
+            ->post(route('pelatihan.register', $class->slug), [
+                'nama' => 'Nadia',
+                'whatsapp' => 'abc',
+                'email' => 'nadia@example.com',
+                'instansi' => 'SMAN 1',
+                'jumlah_peserta' => 2,
+                'tanggal_pelatihan' => now()->addDays(7)->toDateString(),
+            ])
+            ->assertSessionHasErrors('whatsapp');
+
+        $this->assertSame(0, TrainingRegistration::query()->count());
+    }
+
     public function test_confirmation_page_opens_right_after_registering(): void
     {
         $class = TrainingClass::query()->create([

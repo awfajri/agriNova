@@ -29,15 +29,32 @@ class RegistrationTrackingController extends Controller
             ? 'pelatihan'
             : (str_starts_with($reference, 'EDU-') ? 'eduwisata' : null);
 
+        // Nomor yang tidak menyisakan digit berarti tidak boleh dipakai sebagai
+        // faktor kedua. normalizePhone() memetakan "abc" dan "xyz" ke string kosong
+        // yang sama, jadi tanpa penjagaan ini dua nomor sembarang akan saling cocok.
+        if (strlen($phone) < 9) {
+            return back()
+                ->withInput()
+                ->withErrors(['whatsapp' => 'Nomor WhatsApp tidak valid.']);
+        }
+
         $record = match ($type) {
             'pelatihan' => TrainingRegistration::query()
                 ->where('reference_number', $reference)
                 ->get()
-                ->first(fn (TrainingRegistration $item) => $this->normalizePhone($item->whatsapp) === $phone),
+                ->first(function (TrainingRegistration $item) use ($phone) {
+                    $stored = $this->normalizePhone($item->whatsapp);
+
+                    return $stored !== '' && $stored === $phone;
+                }),
             'eduwisata' => EduwisataReservation::query()
                 ->where('reference_number', $reference)
                 ->get()
-                ->first(fn (EduwisataReservation $item) => $this->normalizePhone($item->whatsapp) === $phone),
+                ->first(function (EduwisataReservation $item) use ($phone) {
+                    $stored = $this->normalizePhone($item->whatsapp);
+
+                    return $stored !== '' && $stored === $phone;
+                }),
             default => null,
         };
 
