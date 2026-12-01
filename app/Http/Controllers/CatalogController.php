@@ -13,6 +13,15 @@ class CatalogController extends Controller
 {
     public function index(Request $request): View
     {
+        // Parameter berbentuk array (?q[]=, ?category[]=, ...) bukan input yang sah.
+        // Tanpa normalisasi, nilainya lolos ke query dan ke view sebagai array sehingga
+        // memicu "Array to string conversion" (HTTP 500).
+        foreach (['q', 'category', 'availability', 'sort'] as $parameter) {
+            if ($request->has($parameter) && ! is_string($request->input($parameter))) {
+                $request->merge([$parameter => '']);
+            }
+        }
+
         $isFiltering = $request->filled('category')
             || $request->filled('q')
             || $request->filled('availability')
